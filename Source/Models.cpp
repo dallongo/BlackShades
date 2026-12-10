@@ -62,7 +62,7 @@ void Model::UpdateVertexArray(){
 	boundingsphereradius=fast_sqrt(boundingsphereradius);
 }
 
-bool Model::load(Str255 Name)
+bool Model::load(const char *Name)
 {
 	short				tfile;
 	long				err;

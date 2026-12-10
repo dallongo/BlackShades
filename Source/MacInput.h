@@ -4,9 +4,6 @@
 /**> HEADER FILES <**/
 #include <stdlib.h>
 #include <stdio.h>
-#ifdef OS9 
-#include <CursorDevices.h> //Mouse
-#endif
 
 #include "Support.h"
 
@@ -99,7 +96,6 @@
 Boolean	IsKeyDown( unsigned char *keyMap, unsigned short theKey );
 void 	InitMouse();
 void 	MoveMouse(int xcoord, int ycoord, Point *mouseloc);
-void 	RefreshMouse(Point *mouseloc);
 void 	DisposeMouse();
 
 #endif

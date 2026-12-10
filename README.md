@@ -77,42 +77,50 @@ Currently, source has been tested to build on Unix-like systems. No testing done
 ### Requirements
 
 <ul>
-  <li>SDL</li>
-  <li>SDL_image</li>
-  <li>freealut</li>
-  <li>freeglut</li>
+  <li>CMake (3.10 or newer)</li>
+  <li>a C++ compiler</li>
+  <li>SDL2</li>
+  <li>SDL2_image</li>
   <li>OpenAL</li>
-  <li>libogg (optinal)</li>
+  <li>libvorbisfile</li>
   <li>libvorbis</li>
+  <li>OpenGL</li>
 </ul>
 
-### Linux/Unix-like
-
-Currently, compiling with clang produces no errors, but not with GCC.
-
-Building on Linux with clang will be the default until GCC is supported.
-
-Compile in root directory:
+Configure and build from the repository root:
 
 ```
-make 
+cmake -S . -B build
+cmake --build build
 ```
 
 Run game:
 
 ```
-./objs/blackshades
+./build/blackshades
 ```
 
-### OSX (not tested yet)
+## Runtime dependencies
 
-Use homebrew (http://mxcl.github.com/homebrew/) to install alut & sdl_image
+The SDL2 build needs these shared libraries at runtime (install them with your system's package manager):
 
-Compile in root directory:
+<ul>
+  <li>libsdl2</li>
+  <li>libsdl2-image</li>
+  <li>libopenal</li>
+  <li>libvorbisfile</li>
+</ul>
 
-```
-make -f Makefile.osx
-```
+## Running a release package
+
+`cmake --build build --target package` produces `build/blackshades-<VERSION>.tar.gz`.
+Extract it to any writable directory and run `./blackshades` from the package root:
+the game reads `config.txt` and writes `Data/Highscore` relative to its working
+directory, so launching from anywhere else will fail or scatter files.
+
+The version lives in the top-level `VERSION` file (a single line). The repo carries
+no git tags; bump `VERSION` by hand when cutting a release — the tarball name
+follows it automatically.
 
 ## Notes from original source tree
 <ul>

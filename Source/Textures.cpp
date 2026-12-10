@@ -4,22 +4,13 @@ mailto: ErV2005@rambler.ru, erv@box.vsi.ru
 for non-ncommercial use only
 */
 #include "Textures.h"
-#if __APPLE__
-#include <OpenGL/glu.h>
-#else
-#include <GL/glu.h>
-#endif
-#include <SDL/SDL_image.h>
+#include <SDL2/SDL_image.h>
 #include <stdio.h>
 
-GLuint loadTexture(const char* filename_, GLenum minFilter, GLenum magFilter, bool mipmaps){
-	char filename[1024];
-	strcpy(filename, filename_+1);
-	while(true){
-		char *c = strchr(filename, ':');
-		if (!c) break;
-		*c = '/';
-	}
+GLuint loadTexture(const char* filename_, GLenum minFilter, GLenum magFilter){
+	char filename[MAX_PATH];
+	fix_filename(filename_, filename);
+
 	GLuint tex = 0;
 	glGenTextures(1, &tex);
 	glBindTexture(GL_TEXTURE_2D, tex);
@@ -35,43 +26,43 @@ GLuint loadTexture(const char* filename_, GLenum minFilter, GLenum magFilter, bo
 
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	GLenum format = GL_RGBA;
-	int numColors = surface->format->BytesPerPixel;
-	if (surface){
-		switch (numColors){
-			case (4):{
-				if (surface->format->Rmask == 0x000000ff)
-                        format = GL_RGBA;
-                else
-                        format = GL_BGRA;
-				break;
-			};
-			case (3):{
-				if (surface->format->Rmask == 0x000000ff)
-                        format = GL_RGB;
-                else
-                        format = GL_BGR;
-			};
+	int internalFormat = GL_RGBA8;
+	int bytesPerPixel = surface->format->BytesPerPixel;
+	switch (bytesPerPixel){
+		case (4):{
+			if (surface->format->Rmask == 0x000000ff)
+				format = GL_RGBA;
+			else
+				format = GL_BGRA;
+			break;
 		};
-		
-		//well, our textures are upside down. Fixing it here.
-		Uint32 bytesPerRow = surface->format->BytesPerPixel*surface->w;
-		char * buf = new char[bytesPerRow];
-		char* p = (char*)surface->pixels;
-		for (Uint32 i = 0; i < surface->h/2; i++){
-			Uint32 offset1 = i*bytesPerRow;
-			Uint32 offset2 = (surface->h - i - 1)*bytesPerRow;
-			memcpy(buf, &p[offset1], bytesPerRow);
-			memcpy(&p[offset1], &p[offset2], bytesPerRow);
-			memcpy(&p[offset2], buf, bytesPerRow);
-		}
-		delete[] buf;
-		
-		glTexImage2D(GL_TEXTURE_2D, 0, numColors, surface->w, surface->h, 0, format, GL_UNSIGNED_BYTE, surface->pixels);
-		if (mipmaps)
-		    gluBuild2DMipmaps(GL_TEXTURE_2D, format,  surface->w, surface->h, format, GL_UNSIGNED_BYTE, surface->pixels);
+		case (3):{
+			internalFormat = GL_RGB8;
+			if (surface->format->Rmask == 0x000000ff)
+				format = GL_RGB;
+			else
+				format = GL_BGR;
+		};
+	};
+
+	//well, our textures are upside down. Fixing it here: row-by-row
+	//flip with the surface's real pitch, so padded strides upload intact.
+	if (SDL_LockSurface(surface) != 0){
+		fprintf(stderr, "couldn't lock surface %s!\n", filename);
+		SDL_FreeSurface(surface);
+		return 0;
 	}
-	
-	delete surface;
+	char *flipped = new char[(size_t)surface->pitch * surface->h];
+	for (int y = 0; y < surface->h; y++){
+		memcpy(&flipped[(size_t)(surface->h - 1 - y) * surface->pitch],
+			(char *)surface->pixels + (size_t)y * surface->pitch,
+			surface->pitch);
+	}
+	SDL_UnlockSurface(surface);
+
+	glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, surface->w, surface->h, 0, format, GL_UNSIGNED_BYTE, flipped);
+	delete[] flipped;
+
+	SDL_FreeSurface(surface);
 	return tex;
 }
-

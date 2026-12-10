@@ -3,13 +3,7 @@
 
 
 /**> HEADER FILES <**/
-#ifdef OS9 
-#include <gl.h>
-#elif __APPLE__
-#include <OpenGL/gl.h>
-#else
 #include <GL/gl.h>
-#endif
 #include "Quaternions.h"
 
 

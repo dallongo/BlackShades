@@ -173,142 +173,105 @@ void	Game::HandleKeyDown( char theChar )
 
 
 
-/********************> DoEvent() <*****/
 
-#ifdef OS9 
-void	Game::DoEvent( EventRecord *event )
+/* SDL2 keysyms are either plain ASCII values or scancode-masked values
+   (SDL_SCANCODE_TO_KEYCODE, i.e. 0x40000000|n), and SDLK_LAST no longer
+   exists, so the old direct-index table cannot be used; a linear pair
+   table preserves the same SDL keysym -> Mac keycode mapping. */
+struct SDLKeyEntry {
+	int keysym;
+	int mackey;
+};
 
-{
+static const SDLKeyEntry sdlkeypairs[] = {
+	{ SDLK_1, MAC_1_KEY },
+	{ SDLK_2, MAC_2_KEY },
+	{ SDLK_3, MAC_3_KEY },
+	{ SDLK_4, MAC_4_KEY },
+	{ SDLK_5, MAC_5_KEY },
+	{ SDLK_6, MAC_6_KEY },
+	{ SDLK_7, MAC_7_KEY },
+	{ SDLK_8, MAC_8_KEY },
+	{ SDLK_9, MAC_9_KEY },
+	{ SDLK_0, MAC_0_KEY },
+	{ SDLK_KP_1, MAC_NUMPAD_1_KEY },
+	{ SDLK_KP_2, MAC_NUMPAD_2_KEY },
+	{ SDLK_KP_3, MAC_NUMPAD_3_KEY },
+	{ SDLK_KP_4, MAC_NUMPAD_4_KEY },
+	{ SDLK_KP_5, MAC_NUMPAD_5_KEY },
+	{ SDLK_KP_6, MAC_NUMPAD_6_KEY },
+	{ SDLK_KP_7, MAC_NUMPAD_7_KEY },
+	{ SDLK_KP_8, MAC_NUMPAD_8_KEY },
+	{ SDLK_KP_9, MAC_NUMPAD_9_KEY },
+	{ SDLK_KP_0, MAC_NUMPAD_0_KEY },
+	{ SDLK_a, MAC_A_KEY },
+	{ SDLK_b, MAC_B_KEY },
+	{ SDLK_c, MAC_C_KEY },
+	{ SDLK_d, MAC_D_KEY },
+	{ SDLK_e, MAC_E_KEY },
+	{ SDLK_f, MAC_F_KEY },
+	{ SDLK_g, MAC_G_KEY },
+	{ SDLK_h, MAC_H_KEY },
+	{ SDLK_i, MAC_I_KEY },
+	{ SDLK_j, MAC_J_KEY },
+	{ SDLK_k, MAC_K_KEY },
+	{ SDLK_l, MAC_L_KEY },
+	{ SDLK_m, MAC_M_KEY },
+	{ SDLK_n, MAC_N_KEY },
+	{ SDLK_o, MAC_O_KEY },
+	{ SDLK_p, MAC_P_KEY },
+	{ SDLK_q, MAC_Q_KEY },
+	{ SDLK_r, MAC_R_KEY },
+	{ SDLK_s, MAC_S_KEY },
+	{ SDLK_t, MAC_T_KEY },
+	{ SDLK_u, MAC_U_KEY },
+	{ SDLK_v, MAC_V_KEY },
+	{ SDLK_w, MAC_W_KEY },
+	{ SDLK_x, MAC_X_KEY },
+	{ SDLK_y, MAC_Y_KEY },
+	{ SDLK_z, MAC_Z_KEY },
+	{ SDLK_F1, MAC_F1_KEY },
+	{ SDLK_F2, MAC_F2_KEY },
+	{ SDLK_F3, MAC_F3_KEY },
+	{ SDLK_F4, MAC_F4_KEY },
+	{ SDLK_F5, MAC_F5_KEY },
+	{ SDLK_F6, MAC_F6_KEY },
+	{ SDLK_F7, MAC_F7_KEY },
+	{ SDLK_F8, MAC_F8_KEY },
+	{ SDLK_F9, MAC_F9_KEY },
+	{ SDLK_F10, MAC_F10_KEY },
+	{ SDLK_F11, MAC_F11_KEY },
+	{ SDLK_F12, MAC_F12_KEY },
+	{ SDLK_RETURN, MAC_RETURN_KEY },
+	{ SDLK_KP_ENTER, MAC_ENTER_KEY },
+	{ SDLK_TAB, MAC_TAB_KEY },
+	{ SDLK_SPACE, MAC_SPACE_KEY },
+	{ SDLK_BACKSPACE, MAC_DELETE_KEY },
+	{ SDLK_ESCAPE, MAC_ESCAPE_KEY },
+	{ SDLK_LCTRL, MAC_CONTROL_KEY },
+	{ SDLK_RCTRL, MAC_CONTROL_KEY },
+	{ SDLK_LSHIFT, MAC_SHIFT_KEY },
+	{ SDLK_RSHIFT, MAC_SHIFT_KEY },
+	{ SDLK_CAPSLOCK, MAC_CAPS_LOCK_KEY },
+	{ SDLK_LALT, MAC_OPTION_KEY },
+	{ SDLK_RALT, MAC_OPTION_KEY },
+	{ SDLK_PAGEUP, MAC_PAGE_UP_KEY },
+	{ SDLK_PAGEDOWN, MAC_PAGE_DOWN_KEY },
+	{ SDLK_INSERT, MAC_INSERT_KEY },
+	{ SDLK_DELETE, MAC_DEL_KEY },
+	{ SDLK_HOME, MAC_HOME_KEY },
+	{ SDLK_END, MAC_END_KEY },
+	{ SDLK_LEFTBRACKET, MAC_LEFT_BRACKET_KEY },
+	{ SDLK_RIGHTBRACKET, MAC_RIGHT_BRACKET_KEY },
+	{ SDLK_UP, MAC_ARROW_UP_KEY },
+	{ SDLK_DOWN, MAC_ARROW_DOWN_KEY },
+	{ SDLK_LEFT, MAC_ARROW_LEFT_KEY },
+	{ SDLK_RIGHT, MAC_ARROW_RIGHT_KEY }
+};
 
-	
-
-	char	theChar;
-
-	
-
-	switch ( event->what )
-
-	{
-
-		case keyDown:
-
-		case autoKey:
-
-			theChar = event->message & charCodeMask;	// Get the letter of the key pressed from the event message
-
-			HandleKeyDown( theChar );					// Only some key presses are handled here because it is slower and less responsive
-
-			break;
-
-	}
-
-	
-
-	
-
-}
-#endif
-
-#ifndef OS9 
-static int mapinit = 0;
-static int sdlkeymap[SDLK_LAST];
+#define NSDLKEYPAIRS ((int)(sizeof(sdlkeypairs) / sizeof(sdlkeypairs[0])))
 
 static unsigned char ourkeys[16];
-
-static void init_sdlkeymap()
-{
-	int i;
-	
-	for (i = 0; i < SDLK_LAST; i++) {
-		sdlkeymap[i] = -1;
-	}
-	
-	sdlkeymap[SDLK_1] = MAC_1_KEY;
-	sdlkeymap[SDLK_2] = MAC_2_KEY;
-	sdlkeymap[SDLK_3] = MAC_3_KEY;
-	sdlkeymap[SDLK_4] = MAC_4_KEY;
-	sdlkeymap[SDLK_5] = MAC_5_KEY;
-	sdlkeymap[SDLK_6] = MAC_6_KEY;
-	sdlkeymap[SDLK_7] = MAC_7_KEY;
-	sdlkeymap[SDLK_8] = MAC_8_KEY;
-	sdlkeymap[SDLK_9] = MAC_9_KEY;
-	sdlkeymap[SDLK_0] = MAC_0_KEY;
-	sdlkeymap[SDLK_KP1] = MAC_NUMPAD_1_KEY;
-	sdlkeymap[SDLK_KP2] = MAC_NUMPAD_2_KEY;
-	sdlkeymap[SDLK_KP3] = MAC_NUMPAD_3_KEY;
-	sdlkeymap[SDLK_KP4] = MAC_NUMPAD_4_KEY;
-	sdlkeymap[SDLK_KP5] = MAC_NUMPAD_5_KEY;
-	sdlkeymap[SDLK_KP6] = MAC_NUMPAD_6_KEY;
-	sdlkeymap[SDLK_KP7] = MAC_NUMPAD_7_KEY;
-	sdlkeymap[SDLK_KP8] = MAC_NUMPAD_8_KEY;
-	sdlkeymap[SDLK_KP9] = MAC_NUMPAD_9_KEY;
-	sdlkeymap[SDLK_KP0] = MAC_NUMPAD_0_KEY;
-	sdlkeymap[SDLK_a] = MAC_A_KEY;
-	sdlkeymap[SDLK_b] = MAC_B_KEY;
-	sdlkeymap[SDLK_c] = MAC_C_KEY;
-	sdlkeymap[SDLK_d] = MAC_D_KEY;
-	sdlkeymap[SDLK_e] = MAC_E_KEY;
-	sdlkeymap[SDLK_f] = MAC_F_KEY;
-	sdlkeymap[SDLK_g] = MAC_G_KEY;
-	sdlkeymap[SDLK_h] = MAC_H_KEY;
-	sdlkeymap[SDLK_i] = MAC_I_KEY;
-	sdlkeymap[SDLK_j] = MAC_J_KEY;
-	sdlkeymap[SDLK_k] = MAC_K_KEY;
-	sdlkeymap[SDLK_l] = MAC_L_KEY;
-	sdlkeymap[SDLK_m] = MAC_M_KEY;
-	sdlkeymap[SDLK_n] = MAC_N_KEY;
-	sdlkeymap[SDLK_o] = MAC_O_KEY;
-	sdlkeymap[SDLK_p] = MAC_P_KEY;
-	sdlkeymap[SDLK_q] = MAC_Q_KEY;
-	sdlkeymap[SDLK_r] = MAC_R_KEY;
-	sdlkeymap[SDLK_s] = MAC_S_KEY;
-	sdlkeymap[SDLK_t] = MAC_T_KEY;
-	sdlkeymap[SDLK_u] = MAC_U_KEY;
-	sdlkeymap[SDLK_v] = MAC_V_KEY;
-	sdlkeymap[SDLK_w] = MAC_W_KEY;
-	sdlkeymap[SDLK_x] = MAC_X_KEY;
-	sdlkeymap[SDLK_y] = MAC_Y_KEY;
-	sdlkeymap[SDLK_z] = MAC_Z_KEY;
-	sdlkeymap[SDLK_F1] = MAC_F1_KEY;
-	sdlkeymap[SDLK_F2] = MAC_F2_KEY;
-	sdlkeymap[SDLK_F3] = MAC_F3_KEY;
-	sdlkeymap[SDLK_F4] = MAC_F4_KEY;
-	sdlkeymap[SDLK_F5] = MAC_F5_KEY;
-	sdlkeymap[SDLK_F6] = MAC_F6_KEY;
-	sdlkeymap[SDLK_F7] = MAC_F7_KEY;
-	sdlkeymap[SDLK_F8] = MAC_F8_KEY;
-	sdlkeymap[SDLK_F9] = MAC_F9_KEY;
-	sdlkeymap[SDLK_F10] = MAC_F10_KEY;
-	sdlkeymap[SDLK_F11] = MAC_F11_KEY;
-	sdlkeymap[SDLK_F12] = MAC_F12_KEY;
-	sdlkeymap[SDLK_RETURN] = MAC_RETURN_KEY;
-	sdlkeymap[SDLK_KP_ENTER] = MAC_ENTER_KEY;
-	sdlkeymap[SDLK_TAB] = MAC_TAB_KEY;
-	sdlkeymap[SDLK_SPACE] = MAC_SPACE_KEY;
-	sdlkeymap[SDLK_BACKSPACE] = MAC_DELETE_KEY;
-	sdlkeymap[SDLK_ESCAPE] = MAC_ESCAPE_KEY;
-	sdlkeymap[SDLK_LCTRL] = MAC_CONTROL_KEY;
-	sdlkeymap[SDLK_RCTRL] = MAC_CONTROL_KEY;
-	sdlkeymap[SDLK_LSHIFT] = MAC_SHIFT_KEY;
-	sdlkeymap[SDLK_RSHIFT] = MAC_SHIFT_KEY;
-	sdlkeymap[SDLK_CAPSLOCK] = MAC_CAPS_LOCK_KEY;
-	sdlkeymap[SDLK_LALT] = MAC_OPTION_KEY;
-	sdlkeymap[SDLK_RALT] = MAC_OPTION_KEY;
-	sdlkeymap[SDLK_PAGEUP] = MAC_PAGE_UP_KEY;
-	sdlkeymap[SDLK_PAGEDOWN] = MAC_PAGE_DOWN_KEY;
-	sdlkeymap[SDLK_INSERT] = MAC_INSERT_KEY;
-	sdlkeymap[SDLK_DELETE] = MAC_DEL_KEY;
-	sdlkeymap[SDLK_HOME] = MAC_HOME_KEY;
-	sdlkeymap[SDLK_END] = MAC_END_KEY;
-	sdlkeymap[SDLK_LEFTBRACKET] = MAC_LEFT_BRACKET_KEY;
-	sdlkeymap[SDLK_RIGHTBRACKET] = MAC_RIGHT_BRACKET_KEY;
-	sdlkeymap[SDLK_UP] = MAC_ARROW_UP_KEY;
-	sdlkeymap[SDLK_DOWN] = MAC_ARROW_DOWN_KEY;
-	sdlkeymap[SDLK_LEFT] = MAC_ARROW_LEFT_KEY;
-	sdlkeymap[SDLK_RIGHT] = MAC_ARROW_RIGHT_KEY;
-	
-	mapinit = 1;
-}
 
 void GetKeys(unsigned long *keys)
 {
@@ -319,16 +282,17 @@ void GetKeys(unsigned long *keys)
 static void DoSDLKey(Game *g, SDL_Event *event)
 {
 	int press = (event->type == SDL_KEYDOWN) ? 1 : 0;
-	int mackey;
+	int mackey = -1;
 	int index;
 	int mask;
+	int i;
 	
-
-	if (mapinit == 0) {
-		init_sdlkeymap();
+	for (i = 0; i < NSDLKEYPAIRS; i++) {
+		if (sdlkeypairs[i].keysym == event->key.keysym.sym) {
+			mackey = sdlkeypairs[i].mackey;
+			break;
+		}
 	}
-	
-	mackey = sdlkeymap[event->key.keysym.sym];
 	
 	if (mackey != -1) {
 		index = mackey / 8;
@@ -341,14 +305,6 @@ static void DoSDLKey(Game *g, SDL_Event *event)
 		}
 	}
 	
-	if (event->key.keysym.unicode && 
-		!(event->key.keysym.unicode & 0xFF80)) {
-	
-		/* hey, at least it was aleady public */
-		g->HandleKeyDown(event->key.keysym.unicode);
-	}
-	
-	
 }
 
 static void ProcessSDLEvents(Game *g)
@@ -359,29 +315,37 @@ static void ProcessSDLEvents(Game *g)
 		do {
 			switch(event.type) {
 				case SDL_KEYDOWN:
-				if (event.key.keysym.sym == SDLK_RETURN &&
-					event.key.keysym.mod & KMOD_ALT)
-				{
-					SDL_WM_ToggleFullScreen (SDL_GetVideoSurface ());
-					break;
-				}
-				if (event.key.keysym.sym == SDLK_g &&
-					event.key.keysym.mod & KMOD_CTRL)
-				{
-					if (SDL_WM_GrabInput (SDL_GRAB_QUERY) == SDL_GRAB_OFF)
+					if (event.key.keysym.sym == SDLK_RETURN &&
+						event.key.keysym.mod & KMOD_ALT)
 					{
-						SDL_WM_GrabInput (SDL_GRAB_ON);
-						SDL_ShowCursor (SDL_DISABLE);
+						g->fullscreen = !g->fullscreen;
+						SDL_SetWindowFullscreen(g->window, g->fullscreen ?
+							(SDL_WindowFlags)(SDL_WINDOW_FULLSCREEN_DESKTOP | 0) : 0);
+						break;
 					}
-					else
+					if (event.key.keysym.sym == SDLK_g &&
+						event.key.keysym.mod & KMOD_CTRL)
 					{
-						SDL_WM_GrabInput (SDL_GRAB_OFF);
-						SDL_ShowCursor (SDL_ENABLE);
+						g->mousegrabbed = !g->mousegrabbed;
+						SDL_SetRelativeMouseMode(g->mousegrabbed ? SDL_TRUE : SDL_FALSE);
+						SDL_ShowCursor(g->mousegrabbed ? SDL_DISABLE : SDL_ENABLE);
+						break;
 					}
+					DoSDLKey(g, &event);
 					break;
-				}
 				case SDL_KEYUP:
 					DoSDLKey(g, &event);
+					break;
+				case SDL_TEXTINPUT:
+					if (event.text.text[0] && !(event.text.text[0] & 0x80)) {
+						g->HandleKeyDown(event.text.text[0]);
+					}
+					break;
+				case SDL_WINDOWEVENT:
+					if (event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+						g->screenwidth = event.window.data1;
+						g->screenheight = event.window.data2;
+					}
 					break;
 				case SDL_QUIT:
 					exit(0);
@@ -390,7 +354,6 @@ static void ProcessSDLEvents(Game *g)
 	}
 }	
 
-#endif
 
 /********************> EventLoop() <*****/
 
@@ -398,9 +361,6 @@ void	Game::EventLoop( void )
 
 {
 
-#ifdef OS9 
-	EventRecord		event;
-#endif
 
 	unsigned char	theKeyMap[16];
 
@@ -414,13 +374,7 @@ void	Game::EventLoop( void )
 
 	{
 
-#ifdef OS9 
-		if ( GetNextEvent( everyEvent, &event ) )
-
-			DoEvent( &event );
-#else
 		ProcessSDLEvents(this);
-#endif
 		
 
 		start=TimerGetTime(&theTimer);
@@ -449,11 +403,7 @@ void	Game::EventLoop( void )
 
 		if ( DrawGLScene())
 
-#ifdef OS9 
-			aglSwapBuffers( gOpenGLContext );
-#else
-                        SDL_GL_SwapBuffers();
-#endif
+                        SDL_GL_SwapWindow(window);
 
 		else
 
@@ -509,12 +459,7 @@ void	Game::EventLoop( void )
 
 				highscore=score;
 
-#ifdef OS9 
-				ofstream opstream(":Data:Highscore"); 
-#else
-				/* TODO */
 				ofstream opstream("Data/Highscore");
-#endif
 
 		        opstream << highscore;
 

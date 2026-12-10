@@ -6,16 +6,8 @@
 // Model Maximums
 //
 #include "Quaternions.h"
-#ifdef OS9 
-#include <gl.h>
-#include <glu.h>
-#elif __APPLE__
-#include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
-#else
 #include <GL/gl.h>
 #include <GL/glu.h>
-#endif
 #include "Files.h"
 #include "Constants.h"
 
@@ -50,7 +42,7 @@ class Model{
 				int LineCheck3(XYZ p1,XYZ p2, XYZ *p,XYZ move,float rotate,float *d);
 				
 				void UpdateVertexArray();
-				bool load(Str255 Name);
+				bool load(const char *Name);
 				void Scale(float xscale,float yscale,float zscale);
 				void ScaleNormals(float xscale,float yscale,float zscale);
 				void Translate(float xtrans,float ytrans,float ztrans);

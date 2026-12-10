@@ -2,19 +2,8 @@
 #define _SKELETON_H_
 
 /**> HEADER FILES <**/
-#ifdef OS9 
-#include <gl.h>
-#include "alut.h"
-#elif __APPLE__
-#include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
-#include <OpenAL/al.h>
-#include <AL/alut.h>
-#else
 #include <GL/gl.h>
 #include <AL/al.h>
-#include <AL/alut.h>
-#endif
 #include "Quaternions.h"
 #include "Constants.h"
 #include "Files.h"

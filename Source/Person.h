@@ -3,22 +3,8 @@
 
 /**> HEADER FILES <**/
 #include <cmath>
-#ifdef OS9 
-#include <gl.h>
-#elif __APPLE__
-#include <OpenGL/gl.h>
-#else
 #include <GL/gl.h>
-#endif
-#ifdef OS9 
-#include "alut.h"
-#elif __APPLE__
-#include <OpenAL/al.h>
-#include <AL/alut.h>
-#else
 #include <AL/al.h>
-#include <AL/alut.h>
-#endif
 #include "Quaternions.h"
 #include "Constants.h"
 #include "Skeleton.h"
