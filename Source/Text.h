@@ -4,16 +4,8 @@
 
 /**> HEADER FILES <**/
 #include "Quaternions.h"
-#ifdef OS9 
-#include <gl.h>
-#include <glu.h>
-#elif __APPLE__
-#include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
-#else
 #include <GL/gl.h>
 #include <GL/glu.h>
-#endif
 #include "Files.h"
 #include "Quaternions.h"
 

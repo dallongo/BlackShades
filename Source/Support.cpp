@@ -6,7 +6,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include "SDL/SDL.h"
+#include <SDL2/SDL.h>
 
 #include "Support.h"
 #include "Files.h"
@@ -51,7 +51,7 @@ void GetMouseRel(Point *p)
 }
 int Button(void)
 {
-	return (SDL_GetMouseState(NULL, NULL) & SDL_BUTTON(1));
+	return (SDL_GetMouseState(NULL, NULL) & SDL_BUTTON_LMASK);
 }
 
 void InitMouse()
@@ -61,11 +61,6 @@ void InitMouse()
 
 void MoveMouse(int xcoord, int ycoord, Point *mouseloc)
 {
-	/* TODO: mouse warp is annoying when we can just grab the mouse */
-#ifdef FULLSCREEN
-	SDL_WarpMouse(xcoord, ycoord);
-	SDL_PumpEvents();
-#endif
 	GetMouse(mouseloc);
 }
 
@@ -76,10 +71,6 @@ void DisposeMouse()
 
 #ifndef O_BINARY
 #define O_BINARY 0
-#endif
-
-#ifndef MAX_PATH
-#define MAX_PATH 256
 #endif
 
 static int find_filename(char *filename)
@@ -168,7 +159,7 @@ static int find_filename(char *filename)
 	return 0;
 }
 
-static void fix_filename(const char *original, char *fixed)
+void fix_filename(const char *original, char *fixed)
 {
 	const char *start;
 	int i;
@@ -224,11 +215,11 @@ FILE *cfh_fopen(const char *filename, const char *mode)
 	return fopen(filename1, mode);	
 }
 
-int Files::OpenFile(Str255 Name)
+int Files::OpenFile(const char *Name)
 {
 	char filename1[MAX_PATH];
 	
-	fix_filename((char *)Name, filename1);
+	fix_filename(Name, filename1);
 	
 	sFile = open(filename1, O_RDONLY | O_BINARY);
 	return sFile;
@@ -243,31 +234,6 @@ void Files::EndLoad()
 	sFile = -1;
 }
 
-#ifdef NOOGG    
-/*
-  Our own special magic version that fixes the filename.
- */
-void alutLoadWAVFile_CFH(char *filename, ALenum *format, void **wave,
-	unsigned int *size, ALsizei *freq)
-{
-	char filename1[MAX_PATH];
-	ALsizei format1, size1, bits1, freq1;
-	
-	fix_filename(filename, filename1);
-	
-	alutLoadWAV(filename1, wave, &format1, &size1, &bits1, &freq1);
-	
-	*format = format1;
-	*size = size1;
-	*freq = freq1;
-}
-
-void alutUnloadWAV_CFH(ALenum format, void *wave, unsigned int size,
-	ALsizei freq)
-{
-	free(wave);
-}
-#else
 #include <vorbis/vorbisfile.h>
 
 /*
@@ -383,4 +349,3 @@ void FreeOGG(ALenum format, void *wave, unsigned int size,
 {
 	free(wave);
 }
-#endif

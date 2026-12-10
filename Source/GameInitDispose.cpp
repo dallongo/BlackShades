@@ -1,9 +1,8 @@
 #include <ctype.h>
+#include <math.h>
 #include "Textures.h"
 
-#ifndef OS9 
 #include <time.h>
-#endif
 
 #include "Game.h"	
 
@@ -74,6 +73,11 @@ extern int psychickey;
 
 
 
+// Process-lifetime OpenAL handles; Source/ has no audio teardown path,
+// so these are never closed or destroyed.
+static ALCdevice *gAudioDevice = NULL;
+static ALCcontext *gAudioContext = NULL;
+
 void LoadSounds(bool musictoggle);
 
 void LoadSounds(bool musictoggle)
@@ -91,7 +95,24 @@ void LoadSounds(bool musictoggle)
 
 	// initialize OpenAL
 
-	alutInit(NULL, 0);
+	gAudioDevice = alcOpenDevice(NULL);
+
+	if (gAudioDevice == NULL) {
+		fprintf(stderr, "ERROR: could not open default OpenAL device\n");
+		exit(EXIT_FAILURE);
+	}
+
+	gAudioContext = alcCreateContext(gAudioDevice, NULL);
+
+	if (gAudioContext == NULL) {
+		fprintf(stderr, "ERROR: could not create OpenAL context\n");
+		exit(EXIT_FAILURE);
+	}
+
+	if (alcMakeContextCurrent(gAudioContext) == ALC_FALSE) {
+		fprintf(stderr, "ERROR: could not make OpenAL context current\n");
+		exit(EXIT_FAILURE);
+	}
 
 	
 
@@ -109,379 +130,6 @@ void LoadSounds(bool musictoggle)
 
 	alGenBuffers(iNumSampleSets, &gSampleSet[0]);
 
-#ifdef NOOGG	
-	alutLoadWAVFile((char *)":Data:Sounds:underwater.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[visionsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[visionsound], AL_BUFFER, gSampleSet[visionsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:soulin.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[soulinsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[soulinsound], AL_BUFFER, gSampleSet[soulinsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:soulout.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[souloutsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[souloutsound], AL_BUFFER, gSampleSet[souloutsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:footstep1.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[footstepsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[footstepsound], AL_BUFFER, gSampleSet[footstepsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:footstep2.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[footstepsound+1], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[footstepsound+1], AL_BUFFER, gSampleSet[footstepsound+1]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:footstep3.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[footstepsound+2], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[footstepsound+2], AL_BUFFER, gSampleSet[footstepsound+2]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:footstep4.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[footstepsound+3], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[footstepsound+3], AL_BUFFER, gSampleSet[footstepsound+3]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:footstep5.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[footstepsound+4], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[footstepsound+4], AL_BUFFER, gSampleSet[footstepsound+4]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:bodyland.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[bodylandsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[bodylandsound], AL_BUFFER, gSampleSet[bodylandsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:headland.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[headlandsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[headlandsound], AL_BUFFER, gSampleSet[headlandsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:sniperrifle.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[riflesound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[riflesound], AL_BUFFER, gSampleSet[riflesound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:BodyHit.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[bodyhitsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[bodyhitsound], AL_BUFFER, gSampleSet[bodyhitsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:WallHit.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[wallhitsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[wallhitsound], AL_BUFFER, gSampleSet[wallhitsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:machinegun.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[machinegunsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[machinegunsound], AL_BUFFER, gSampleSet[machinegunsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:Nearbullet.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[nearbulletsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[nearbulletsound], AL_BUFFER, gSampleSet[nearbulletsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:riflewhack.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[headwhacksound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[headwhacksound], AL_BUFFER, gSampleSet[headwhacksound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:headshot.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[headshotsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[headshotsound], AL_BUFFER, gSampleSet[headshotsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:reload.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[reloadsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[reloadsound], AL_BUFFER, gSampleSet[reloadsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:click.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[clicksound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[clicksound], AL_BUFFER, gSampleSet[clicksound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:SW.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[pistol1sound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[pistol1sound], AL_BUFFER, gSampleSet[pistol1sound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:glock.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[pistol2sound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[pistol2sound], AL_BUFFER, gSampleSet[pistol2sound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:pinpull.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[pinpullsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[pinpullsound], AL_BUFFER, gSampleSet[pinpullsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:pinreplace.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[pinreplacesound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[pinreplacesound], AL_BUFFER, gSampleSet[pinreplacesound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:handlerelease.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[grenadethrowsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[grenadethrowsound], AL_BUFFER, gSampleSet[grenadethrowsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:bounce.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[bouncesound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[bouncesound], AL_BUFFER, gSampleSet[bouncesound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:bounce2.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[bounce2sound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[bounce2sound], AL_BUFFER, gSampleSet[bounce2sound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:explosion.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[explosionsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[explosionsound], AL_BUFFER, gSampleSet[explosionsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	
-
-	alutLoadWAVFile((char *)":Data:Sounds:headland.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[bodywhacksound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[bodywhacksound], AL_BUFFER, gSampleSet[bodywhacksound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:rain.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[rainsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[rainsound], AL_BUFFER, gSampleSet[rainsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:Lose.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[losesound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[losesound], AL_BUFFER, gSampleSet[losesound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:Disguisekill.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[disguisekillsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[disguisekillsound], AL_BUFFER, gSampleSet[disguisekillsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:knifeslash.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[knifeslashsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[knifeslashsound], AL_BUFFER, gSampleSet[knifeslashsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:shotgun.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[shotgunsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[shotgunsound], AL_BUFFER, gSampleSet[shotgunsound]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	if(musictoggle){
-
-	alutLoadWAVFile((char *)":Data:Sounds:mainmenusong.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[mainmenusong], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[mainmenusong], AL_BUFFER, gSampleSet[mainmenusong]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:shootsong.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[shootsong], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[shootsong], AL_BUFFER, gSampleSet[shootsong]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:zombiesong.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[zombiesong], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[zombiesong], AL_BUFFER, gSampleSet[zombiesong]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-
-
-	alutLoadWAVFile((char *)":Data:Sounds:knifesong.wav",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
-
-	alBufferData(gSampleSet[knifesong], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	alSourcei(gSourceID[knifesong], AL_BUFFER, gSampleSet[knifesong]);
-
-	alutUnloadWAV(formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
-
-	}
-#else
 	LoadOGG_CFH((char *)":Data:Sounds:underwater.ogg",&formatBuffer1, (void **) &pBuffer1,(unsigned int *)&lBuffer1Len,&freqBuffer1);
 
 	alBufferData(gSampleSet[visionsound], formatBuffer1, pBuffer1, lBuffer1Len, freqBuffer1);
@@ -855,7 +503,6 @@ void LoadSounds(bool musictoggle)
 	}
 
 
-#endif
 
 
 	float gLoc[3];
@@ -1315,12 +962,7 @@ void Game::LoadingScreen(float percent)
 
 	
 
-	
-#ifdef OS9 
-	aglSwapBuffers( gOpenGLContext );
-#else
-	SDL_GL_SwapBuffers( );
-#endif
+	SDL_GL_SwapWindow(window);
 
 }
 
@@ -1978,11 +1620,7 @@ void Game::InitGame()
 
 	//Setup random seed
 
-#ifdef OS9 
-	qd.randSeed = TickCount();
-#else
 	srand(time(NULL));
-#endif
 
 	gamespeed=1;
 
@@ -2006,7 +1644,7 @@ void Game::InitGame()
 
 	//Setup path to walk around blocks
 
-	path.load((unsigned char *)":Data:Models:path.solid");
+	path.load(":Data:Models:path.solid");
 
 	path.Rotate(90,0,0);
 
@@ -2146,7 +1784,7 @@ void Game::InitGame()
 
 	if(!initialized){
 
-		blocks[0].load((unsigned char *)":Data:Models:Block1.solid");
+		blocks[0].load(":Data:Models:Block1.solid");
 
 		blocks[0].Rotate(90,0,0);
 
@@ -2156,7 +1794,7 @@ void Game::InitGame()
 
 		
 
-		blocks[1].load((unsigned char *)":Data:Models:Block2.solid");
+		blocks[1].load(":Data:Models:Block2.solid");
 
 		blocks[1].Rotate(90,0,0);
 
@@ -2172,7 +1810,7 @@ void Game::InitGame()
 
 		
 
-		blocks[2].load((unsigned char *)":Data:Models:Block3.solid");
+		blocks[2].load(":Data:Models:Block3.solid");
 
 		blocks[2].Rotate(90,0,0);
 
@@ -2182,7 +1820,7 @@ void Game::InitGame()
 
 		
 
-		blocks[3].load((unsigned char *)":Data:Models:Block4.solid");
+		blocks[3].load(":Data:Models:Block4.solid");
 
 		blocks[3].Rotate(90,0,0);
 
@@ -2198,7 +1836,7 @@ void Game::InitGame()
 
 	
 
-		sidewalkcollide.load((unsigned char *)":Data:Models:Lowheightcollide.solid");
+		sidewalkcollide.load(":Data:Models:Lowheightcollide.solid");
 
 		sidewalkcollide.Rotate(90,0,0);
 
@@ -2208,7 +1846,7 @@ void Game::InitGame()
 
 		
 
-		blockwalls[0].load((unsigned char *)":Data:Models:Block1collide.solid");
+		blockwalls[0].load(":Data:Models:Block1collide.solid");
 
 		blockwalls[0].Rotate(90,0,0);
 
@@ -2218,7 +1856,7 @@ void Game::InitGame()
 
 		
 
-		blockwalls[1].load((unsigned char *)":Data:Models:Block2collide.solid");
+		blockwalls[1].load(":Data:Models:Block2collide.solid");
 
 		blockwalls[1].Rotate(90,0,0);
 
@@ -2228,7 +1866,7 @@ void Game::InitGame()
 
 		
 
-		blockwalls[2].load((unsigned char *)":Data:Models:Block3collide.solid");
+		blockwalls[2].load(":Data:Models:Block3collide.solid");
 
 		blockwalls[2].Rotate(90,0,0);
 
@@ -2238,7 +1876,7 @@ void Game::InitGame()
 
 		
 
-		blockwalls[3].load((unsigned char *)":Data:Models:Block4collide.solid");
+		blockwalls[3].load(":Data:Models:Block4collide.solid");
 
 		blockwalls[3].Rotate(90,0,0);
 
@@ -2254,7 +1892,7 @@ void Game::InitGame()
 
 		
 
-		blockroofs[0].load((unsigned char *)":Data:Models:Highblock1collide.solid");
+		blockroofs[0].load(":Data:Models:Highblock1collide.solid");
 
 		blockroofs[0].Rotate(90,0,0);
 
@@ -2264,7 +1902,7 @@ void Game::InitGame()
 
 		
 
-		blockroofs[1].load((unsigned char *)":Data:Models:Highblock2collide.solid");
+		blockroofs[1].load(":Data:Models:Highblock2collide.solid");
 
 		blockroofs[1].Rotate(90,0,0);
 
@@ -2274,7 +1912,7 @@ void Game::InitGame()
 
 		
 
-		blockroofs[2].load((unsigned char *)":Data:Models:Highblock3collide.solid");
+		blockroofs[2].load(":Data:Models:Highblock3collide.solid");
 
 		blockroofs[2].Rotate(90,0,0);
 
@@ -2284,7 +1922,7 @@ void Game::InitGame()
 
 		
 
-		blockroofs[3].load((unsigned char *)":Data:Models:Highblock4collide.solid");
+		blockroofs[3].load(":Data:Models:Highblock4collide.solid");
 
 		blockroofs[3].Rotate(90,0,0);
 
@@ -2294,7 +1932,7 @@ void Game::InitGame()
 
 		
 
-		blockcollide[0].load((unsigned char *)":Data:Models:block1complete.solid");
+		blockcollide[0].load(":Data:Models:block1complete.solid");
 
 		blockcollide[0].Rotate(90,0,0);
 
@@ -2304,7 +1942,7 @@ void Game::InitGame()
 
 		
 
-		blockcollide[1].load((unsigned char *)":Data:Models:block2complete.solid");
+		blockcollide[1].load(":Data:Models:block2complete.solid");
 
 		blockcollide[1].Rotate(90,0,0);
 
@@ -2314,7 +1952,7 @@ void Game::InitGame()
 
 		
 
-		blockcollide[2].load((unsigned char *)":Data:Models:block3complete.solid");
+		blockcollide[2].load(":Data:Models:block3complete.solid");
 
 		blockcollide[2].Rotate(90,0,0);
 
@@ -2324,7 +1962,7 @@ void Game::InitGame()
 
 		
 
-		blockcollide[3].load((unsigned char *)":Data:Models:block4complete.solid");
+		blockcollide[3].load(":Data:Models:block4complete.solid");
 
 		blockcollide[3].Rotate(90,0,0);
 
@@ -2342,7 +1980,7 @@ void Game::InitGame()
 
 		
 
-		blocksimplecollide[0].load((unsigned char *)":Data:Models:lowsimplecollide1.solid");
+		blocksimplecollide[0].load(":Data:Models:lowsimplecollide1.solid");
 
 		blocksimplecollide[0].Rotate(90,0,0);
 
@@ -2352,7 +1990,7 @@ void Game::InitGame()
 
 		
 
-		blocksimplecollide[1].load((unsigned char *)":Data:Models:lowsimplecollide2.solid");
+		blocksimplecollide[1].load(":Data:Models:lowsimplecollide2.solid");
 
 		blocksimplecollide[1].Rotate(90,0,0);
 
@@ -2362,7 +2000,7 @@ void Game::InitGame()
 
 		
 
-		blocksimplecollide[2].load((unsigned char *)":Data:Models:lowsimplecollide3.solid");
+		blocksimplecollide[2].load(":Data:Models:lowsimplecollide3.solid");
 
 		blocksimplecollide[2].Rotate(90,0,0);
 
@@ -2372,7 +2010,7 @@ void Game::InitGame()
 
 		
 
-		blocksimplecollide[3].load((unsigned char *)":Data:Models:lowsimplecollide4.solid");
+		blocksimplecollide[3].load(":Data:Models:lowsimplecollide4.solid");
 
 		blocksimplecollide[3].Rotate(90,0,0);
 
@@ -2388,7 +2026,7 @@ void Game::InitGame()
 
 	
 
-		blockocclude.load((unsigned char *)":Data:Models:blockocclude.solid");
+		blockocclude.load(":Data:Models:blockocclude.solid");
 
 		blockocclude.Rotate(90,0,0);
 
@@ -2398,7 +2036,7 @@ void Game::InitGame()
 
 
 
-		blocksimple.load((unsigned char *)":Data:Models:blocksimple.solid");
+		blocksimple.load(":Data:Models:blocksimple.solid");
 
 		blocksimple.Rotate(90,0,0);
 
@@ -2408,7 +2046,7 @@ void Game::InitGame()
 
 
 
-		street.load((unsigned char *)":Data:Models:streetsubdivided2.solid");
+		street.load(":Data:Models:streetsubdivided2.solid");
 
 		street.Rotate(90,0,0);
 
@@ -2430,7 +2068,7 @@ void Game::InitGame()
 
 	
 
-		path.load((unsigned char *)":Data:Models:path.solid");
+		path.load(":Data:Models:path.solid");
 
 		path.Rotate(90,0,0);
 
@@ -2492,7 +2130,7 @@ void Game::InitGame()
 
 		//Load player model
 
-		skeletonmodels[0].load((unsigned char *)":Data:Models:Head.solid");
+		skeletonmodels[0].load(":Data:Models:Head.solid");
 
 		skeletonmodels[0].Rotate(90,0,0);
 
@@ -2502,7 +2140,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[1].load((unsigned char *)":Data:Models:Chest.solid");
+		skeletonmodels[1].load(":Data:Models:Chest.solid");
 
 		skeletonmodels[1].Rotate(90,0,0);
 
@@ -2512,7 +2150,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[2].load((unsigned char *)":Data:Models:Abdomen.solid");
+		skeletonmodels[2].load(":Data:Models:Abdomen.solid");
 
 		skeletonmodels[2].Rotate(90,0,0);
 
@@ -2522,7 +2160,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[3].load((unsigned char *)":Data:Models:Upper arm.solid");
+		skeletonmodels[3].load(":Data:Models:Upper arm.solid");
 
 		skeletonmodels[3].Rotate(90,0,0);
 
@@ -2532,7 +2170,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[4].load((unsigned char *)":Data:Models:Lower arm.solid");
+		skeletonmodels[4].load(":Data:Models:Lower arm.solid");
 
 		skeletonmodels[4].Rotate(90,0,0);
 
@@ -2542,7 +2180,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[5].load((unsigned char *)":Data:Models:Hand.solid");
+		skeletonmodels[5].load(":Data:Models:Hand.solid");
 
 		skeletonmodels[5].Rotate(90,0,0);
 
@@ -2552,7 +2190,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[6].load((unsigned char *)":Data:Models:Upper leg.solid");
+		skeletonmodels[6].load(":Data:Models:Upper leg.solid");
 
 		skeletonmodels[6].Rotate(90,0,0);
 
@@ -2562,7 +2200,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[7].load((unsigned char *)":Data:Models:Lower leg.solid");
+		skeletonmodels[7].load(":Data:Models:Lower leg.solid");
 
 		skeletonmodels[7].Rotate(90,0,0);
 
@@ -2572,7 +2210,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[8].load((unsigned char *)":Data:Models:Foot.solid");
+		skeletonmodels[8].load(":Data:Models:Foot.solid");
 
 		skeletonmodels[8].Rotate(90,0,0);
 
@@ -2582,7 +2220,7 @@ void Game::InitGame()
 
 		
 
-		skeletonmodels[9].load((unsigned char *)":Data:Models:Shades.solid");
+		skeletonmodels[9].load(":Data:Models:Shades.solid");
 
 		skeletonmodels[9].Rotate(90,0,0);
 
@@ -2600,7 +2238,7 @@ void Game::InitGame()
 
 	
 
-		gunmodels[sniperriflemodel].load((unsigned char *)":Data:Models:sniperrifle.solid");
+		gunmodels[sniperriflemodel].load(":Data:Models:sniperrifle.solid");
 
 		gunmodels[sniperriflemodel].Rotate(0,0,90);
 
@@ -2610,7 +2248,7 @@ void Game::InitGame()
 
 		
 
-		gunmodels[assaultriflemodel].load((unsigned char *)":Data:Models:assaultrifle.solid");
+		gunmodels[assaultriflemodel].load(":Data:Models:assaultrifle.solid");
 
 		gunmodels[assaultriflemodel].Rotate(0,0,90);
 
@@ -2620,7 +2258,7 @@ void Game::InitGame()
 
 		
 
-		gunmodels[handgunbasemodel].load((unsigned char *)":Data:Models:Handgunbase.solid");
+		gunmodels[handgunbasemodel].load(":Data:Models:Handgunbase.solid");
 
 		gunmodels[handgunbasemodel].Rotate(0,0,90);
 
@@ -2638,7 +2276,7 @@ void Game::InitGame()
 
 	
 
-		gunmodels[handgunslidemodel].load((unsigned char *)":Data:Models:Handgunslide.solid");
+		gunmodels[handgunslidemodel].load(":Data:Models:Handgunslide.solid");
 
 		gunmodels[handgunslidemodel].Rotate(0,0,90);
 
@@ -2652,7 +2290,7 @@ void Game::InitGame()
 
 		
 
-		gunmodels[handgun2basemodel].load((unsigned char *)":Data:Models:glockbase.solid");
+		gunmodels[handgun2basemodel].load(":Data:Models:glockbase.solid");
 
 		gunmodels[handgun2basemodel].Rotate(0,0,90);
 
@@ -2666,7 +2304,7 @@ void Game::InitGame()
 
 		
 
-		gunmodels[handgun2slidemodel].load((unsigned char *)":Data:Models:glockslide.solid");
+		gunmodels[handgun2slidemodel].load(":Data:Models:glockslide.solid");
 
 		gunmodels[handgun2slidemodel].Rotate(0,0,90);
 
@@ -2684,7 +2322,7 @@ void Game::InitGame()
 
 	
 
-		gunmodels[grenadebasemodel].load((unsigned char *)":Data:Models:grenadebase.solid");
+		gunmodels[grenadebasemodel].load(":Data:Models:grenadebase.solid");
 
 		gunmodels[grenadebasemodel].Rotate(0,0,90);
 
@@ -2696,7 +2334,7 @@ void Game::InitGame()
 
 		
 
-		gunmodels[grenadepinmodel].load((unsigned char *)":Data:Models:grenadepin.solid");
+		gunmodels[grenadepinmodel].load(":Data:Models:grenadepin.solid");
 
 		gunmodels[grenadepinmodel].Rotate(0,0,90);
 
@@ -2708,7 +2346,7 @@ void Game::InitGame()
 
 		
 
-		gunmodels[grenadespoonmodel].load((unsigned char *)":Data:Models:grenadespoon.solid");
+		gunmodels[grenadespoonmodel].load(":Data:Models:grenadespoon.solid");
 
 		gunmodels[grenadespoonmodel].Rotate(0,0,90);
 
@@ -2720,7 +2358,7 @@ void Game::InitGame()
 
 		
 
-		gunmodels[knifemodel].load((unsigned char *)":Data:Models:Knife.solid");
+		gunmodels[knifemodel].load(":Data:Models:Knife.solid");
 
 		gunmodels[knifemodel].Rotate(0,0,90);
 
@@ -2732,7 +2370,7 @@ void Game::InitGame()
 
 		
 
-		gunmodels[shotgunmodel].load((unsigned char *)":Data:Models:shotgun.solid");
+		gunmodels[shotgunmodel].load(":Data:Models:shotgun.solid");
 
 		gunmodels[shotgunmodel].Rotate(0,0,90);
 
@@ -3794,22 +3432,6 @@ void Game::InitGame()
 
 	
 
-	//Sync to refresh rate
-
-	if(vblsync){	
-
-		GLint swapInt = 1;
-
-#ifdef OS9 
- 	   	aglSetInteger(gOpenGLContext, AGL_SWAP_INTERVAL, &swapInt);
-#else
- 
-#endif
-
-
-               
-
-	}
 
 	/*
 
@@ -3858,11 +3480,7 @@ int Game::InitGL(void)
 	if(!initialized){
 
 		//Default config in case config is not found	
-#ifdef OS9 
-		HideCursor();
-#else
 		STUB_FUNCTION;
-#endif
 
 		screenwidth = 640;
 
@@ -4017,24 +3635,14 @@ int Game::InitGL(void)
 		
 
 		//Read high score
-#ifdef OS9 
-		ifstream ipstream2(":Data:Highscore");
-#else
-		/* TODO */
 		ifstream ipstream2("Data/Highscore");
-#endif
 	    if(!ipstream2) {
 
 	    	highscore=0;
 
 	        beatgame=0;
 
-#ifdef OS9 
-	        ofstream opstream(":Data:Highscore"); 
-#else
-		/* TODO */
 		ofstream opstream("Data/Highscore");
-#endif
 	        opstream << highscore;
 
 			opstream << "\n";
@@ -4074,23 +3682,6 @@ int Game::InitGL(void)
 
 
 	//Setup screen
-#ifdef OS9 
-	if(screenwidth<640||screenheight<480)
-
-		theScreen = SetupScreen( 640, 480 );
-
-	else
-
-		theScreen = SetupScreen( screenwidth, screenheight );
-
-
-
-	gOpenGLContext = SetupAGL( ( AGLDrawable )theScreen );
-
-	if ( !gOpenGLContext )
-
-		return;
-#else
         if (SDL_Init(SDL_INIT_VIDEO) == -1) {
 		fprintf(stderr, "SDL Init Video failed: %s\n", SDL_GetError());
 		exit(EXIT_FAILURE);
@@ -4103,37 +3694,35 @@ int Game::InitGL(void)
         SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 5);
         SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 16);
         SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_COMPATIBILITY);
 
 	if(screenwidth<640||screenheight<480) {
-#ifdef FULLSCREEN 
-		if (SDL_SetVideoMode(640, 480, 0, SDL_OPENGL | SDL_FULLSCREEN) == NULL) {
-#else
-		if (SDL_SetVideoMode(640, 480, 0, SDL_OPENGL) == NULL) {
-#endif
-			fprintf(stderr, "(OpenGL) SDL SetVideoMode failed: %s\n", SDL_GetError());
-			exit(EXIT_FAILURE);
-		}
-	} else {
-#ifdef FULLSCREEN
-		if (SDL_SetVideoMode(screenwidth, screenheight, 0, SDL_OPENGL | SDL_FULLSCREEN) == NULL) {
-#else
-		if (SDL_SetVideoMode(screenwidth, screenheight, 0, SDL_OPENGL) == NULL) {
-#endif
-			fprintf(stderr, "(OpenGL) SDL SetVideoMode failed: %s\n", SDL_GetError());
-			exit(EXIT_FAILURE);
-		}
+		screenwidth = 640;
+		screenheight = 480;
 	}
-	
-	SDL_WM_SetCaption("Black Shades", "Black Shades");
-	
-	SDL_EnableUNICODE(1); /* toggle it to ON */
 
-#ifdef FULLSCREEN
-	SDL_WM_GrabInput(SDL_GRAB_ON);
-	SDL_ShowCursor(0);
-#endif
+	window = SDL_CreateWindow("Black Shades",
+		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+		screenwidth, screenheight,
+		SDL_WINDOW_SHOWN | SDL_WINDOW_OPENGL);
+	if (window == NULL) {
+		fprintf(stderr, "(OpenGL) SDL CreateWindow failed: %s\n", SDL_GetError());
+		exit(EXIT_FAILURE);
+	}
 
-#endif
+	glcontext = SDL_GL_CreateContext(window);
+	if (glcontext == NULL) {
+		fprintf(stderr, "(OpenGL) SDL GL 4.x context creation failed: %s\n", SDL_GetError());
+		exit(EXIT_FAILURE);
+	}
+
+	SDL_GetWindowSize(window, &screenwidth, &screenheight);
+
+	fullscreen = false;
+	mousegrabbed = false;
+
 		
 
 	text.LoadFontTexture(":Data:Textures:Font.png");
@@ -4163,20 +3752,47 @@ int Game::InitGL(void)
 void Game::Dispose()										
 
 {
-#ifdef OS9 
-	CleanupAGL( gOpenGLContext );
-
-	ShutdownScreen( theScreen );
-
-	ShowCursor();
-#endif
 	
 
 	//Delete sound sources
 
 	alDeleteSources(100, gSourceID);
 
+	//Tear down the SDL2 window and GL context
 
+	SDL_GL_DeleteContext(glcontext);
+	SDL_DestroyWindow(window);
+
+
+
+}
+
+
+
+//***************> BuildPerspectiveMatrix() <******/
+
+// Replicates gluPerspective semantics exactly; column-major layout.
+static void BuildPerspectiveMatrix(float fovDeg, float aspect,
+                                   float nearZ, float farZ,
+                                   GLfloat m[16])
+
+{
+
+	float f = 1 / tan(fovDeg * deg2rad / 2);
+
+	int i;
+
+	for (i=0;i<16;i++) m[i]=0;
+
+	m[0]=f/aspect;
+
+	m[5]=f;
+
+	m[10]=(farZ+nearZ)/(nearZ-farZ);
+
+	m[11]=-1;
+
+	m[14]=(2*farZ*nearZ)/(nearZ-farZ);
 
 }
 
@@ -4202,13 +3818,15 @@ GLvoid Game::ReSizeGLScene(float fov, float near)
 
 
 
-	glMatrixMode(GL_PROJECTION);						
+	GLfloat projMatrix[16];
 
-	glLoadIdentity();								
+	BuildPerspectiveMatrix(fov,(GLfloat)screenwidth/(GLfloat)screenheight,near,viewdistance,projMatrix);
 
 
 
-	gluPerspective(fov,(GLfloat)screenwidth/(GLfloat)screenheight,near,viewdistance);
+	glMatrixMode(GL_PROJECTION);
+
+	glLoadMatrixf(projMatrix);
 
 
 

@@ -19,17 +19,7 @@ int 	main( int argc, char *argv[] )
 	{
 
 	
-#ifdef OS9 
-	ToolboxInit();
-
 	
-
-	if ( HasAppearance() )
-
-		RegisterAppearanceClient();
-#endif
-	
-
 
 
 	game.InitGL();
@@ -46,18 +36,6 @@ int 	main( int argc, char *argv[] )
 
 	game.Dispose();
 
-	
-#ifdef OS9 
-	if ( HasAppearance() )
-
-		UnregisterAppearanceClient();
-
-	
-
-	FlushEvents( everyEvent, 0 );
-
-	ExitToShell();
-#endif
 	
 
 }

@@ -469,7 +469,7 @@ extern Skeleton testskeleton;
 void Animation::Load(char *fileName)
 {
 	float placeholder[3];
-	files.OpenFile((unsigned char*)fileName);
+	files.OpenFile(fileName);
 	if(files.sFile){
 		ReadInt(files.sFile, 1, &numframes);
 		for(int i=0;i<numframes;i++){
@@ -613,7 +613,7 @@ void Animation::Load(char *fileName)
 void Animation::Load(char *fileName, float rotate)
 {
 	float placeholder[3];
-	files.OpenFile((unsigned char*)fileName);
+	files.OpenFile(fileName);
 	if(files.sFile){
 		ReadInt(files.sFile, 1, &numframes);
 		for(int i=0;i<numframes;i++){
@@ -760,7 +760,7 @@ void Skeleton::Load(char *fileName)
 	bool what;
 	bool lock;
 	float placeholder[3];
-	files.OpenFile((unsigned char*)fileName);
+	files.OpenFile(fileName);
 	if(files.sFile){
 		ReadInt(files.sFile, 1, &num_joints);
 		for(int i=0;i<num_joints;i++){

@@ -6,12 +6,8 @@ for non-commercial use only
 #ifndef TEXTURES_H
 #define TEXTURES_H
 
-#include <SDL/SDL.h>
-#if __APPLE__
-#include <OpenGL/gl.h>
-#else
+#include <SDL2/SDL.h>
 #include <GL/gl.h>
-#endif
-GLuint loadTexture(const char* filename, GLenum minFilter = GL_LINEAR, GLenum magFilter = GL_LINEAR, bool mipmaps = true);
+GLuint loadTexture(const char* filename, GLenum minFilter = GL_LINEAR, GLenum magFilter = GL_LINEAR);
 
 #endif
